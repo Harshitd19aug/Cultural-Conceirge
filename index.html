@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cultural Concierge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .profile-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .taste-category {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: linear-gradient(45deg, #f8f9ff, #e8ebff);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .taste-category h3 {
+            color: #333;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        
+        .taste-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .taste-tag {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .recommendation {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: linear-gradient(45deg, #fff8f0, #fff0e6);
+            border-radius: 10px;
+            border-left: 4px solid #ff6b35;
+        }
+        
+        .recommendation h3 {
+            color: #ff6b35;
+            margin-bottom: 10px;
+        }
+        
+        .match-score {
+            background: #4CAF50;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        
+        .demo-controls {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #ff6b35, #ff8c42);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255,107,53,0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255,107,53,0.4);
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .progress-bar {
+            background: #e0e0e0;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 1s ease;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .api-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 25px;
+            font-size: 0.9rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .step.completed {
+            background: #4CAF50;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="api-status" id="apiStatus">🟢 Demo Mode</div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🎭 Cultural Concierge</h1>
+            <p>Find your cultural home in any city</p>
+        </div>
+        
+        <div class="step-indicator">
+            <div class="step active" id="step1">1</div>
+            <div class="step" id="step2">2</div>
+            <div class="step" id="step3">3</div>
+        </div>
+        
+        <!-- Step 1: Profile Setup -->
+        <div id="profileSetup" class="card">
+            <h2>🎨 Tell us about your cultural taste</h2>
+            <div class="input-group">
+                <label for="location">Moving to:</label>
+                <input type="text" id="location" placeholder="e.g., Brooklyn, NY" value="Brooklyn, NY">
+            </div>
+            
+            <div class="input-group">
+                <label for="music">Music Preferences (comma-separated):</label>
+                <input type="text" id="music" placeholder="e.g., Jazz, Indie Rock, Electronic" value="Jazz, Indie Rock, Electronic">
+            </div>
+            
+            <div class="input-group">
+                <label for="food">Food & Dining:</label>
+                <input type="text" id="food" placeholder="e.g., Farm-to-table, Korean BBQ, Craft Beer" value="Farm-to-table, Korean BBQ, Craft Beer">
+            </div>
+            
+            <div class="input-group">
+                <label for="interests">Hobbies & Interests:</label>
+                <input type="text" id="interests" placeholder="e.g., Photography, Rock Climbing, Book Clubs" value="Photography, Rock Climbing, Book Clubs">
+            </div>
+            
+            <div class="input-group">
+                <label for="lifestyle">Lifestyle Preferences:</label>
+                <select id="lifestyle">
+                    <option value="creative">Creative & Artistic</option>
+                    <option value="active">Active & Outdoorsy</option>
+                    <option value="intellectual">Intellectual & Cultural</option>
+                    <option value="social">Social & Nightlife</option>
+                </select>
+            </div>
+            
+            <div class="demo-controls">
+                <button class="btn" onclick="analyzeProfile()">🔍 Analyze My Profile</button>
+            </div>
+        </div>
+        
+        <!-- Step 2: Analysis -->
+        <div id="analysisStep" class="card hidden">
+            <div class="loading">
+                <div class="spinner"></div>
+                <h3>🧠 AI Cultural Analysis in Progress...</h3>
+                <p>Analyzing your taste profile with Qloo API</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p id="analysisText">Initializing cultural intelligence...</p>
+            </div>
+        </div>
+        
+        <!-- Step 3: Results -->
+        <div id="results" class="hidden">
+            <div class="main-content">
+                <div class="card">
+                    <h2>🎯 Your Cultural Profile</h2>
+                    <div id="profileDisplay"></div>
+                </div>
+                
+                <div class="card">
+                    <h2>🏡 Neighborhood Recommendations</h2>
+                    <div id="neighborhoodRecs"></div>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <div class="card">
+                    <h2>🍽️ Local Hotspots</h2>
+                    <div id="businessRecs"></div>
+                </div>
+                
+                <div class="card">
+                    <h2>👥 Community Connections</h2>
+                    <div id="socialRecs"></div>
+                </div>
+            </div>
+            
+            <div class="demo-controls">
+                <button class="btn" onclick="resetDemo()">🔄 Try Another Location</button>
+                <button class="btn" onclick="exportResults()" style="background: linear-gradient(45deg, #4CAF50, #45a049);">📤 Export Results</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        
+        function updateStepIndicator(step) {
+            for (let i = 1; i <= 3; i++) {
+                const stepEl = document.getElementById(`step${i}`);
+                stepEl.classList.remove('active', 'completed');
+                if (i < step) {
+                    stepEl.classList.add('completed');
+                } else if (i === step) {
+                    stepEl.classList.add('active');
+                }
+            }
+        }
+        
+        function analyzeProfile() {
+            currentStep = 2;
+            updateStepIndicator(currentStep);
+            
+            document.getElementById('profileSetup').classList.add('hidden');
+            document.getElementById('analysisStep').classList.remove('hidden');
+            
+            // Simulate API analysis
+            const analysisSteps = [
+                "Connecting to Qloo Cultural Intelligence API...",
+                "Processing music preferences and taste vectors...",
+                "Analyzing dining and lifestyle patterns...",
+                "Cross-referencing with local business data...",
+                "Mapping cultural similarity scores...",
+                "Generating personalized recommendations..."
+            ];
+            
+            let currentAnalysis = 0;
+            const progressFill = document.getElementById('progressFill');
+            const analysisText = document.getElementById('analysisText');
+            
+            const interval = setInterval(() => {
+                if (currentAnalysis < analysisSteps.length) {
+                    analysisText.textContent = analysisSteps[currentAnalysis];
+                    progressFill.style.width = `${((currentAnalysis + 1) / analysisSteps.length) * 100}%`;
+                    currentAnalysis++;
+                } else {
+                    clearInterval(interval);
+                    setTimeout(showResults, 1000);
+                }
+            }, 1200);
+        }
+        
+        function showResults() {
+            currentStep = 3;
+            updateStepIndicator(currentStep);
+            
+            document.getElementById('analysisStep').classList.add('hidden');
+            document.getElementById('results').classList.remove('hidden');
+            
+            // Get user inputs
+            const music = document.getElementById('music').value;
+            const food = document.getElementById('food').value;
+            const interests = document.getElementById('interests').value;
+            const lifestyle = document.getElementById('lifestyle').value;
+            const location = document.getElementById('location').value;
+            
+            displayProfile(music, food, interests, lifestyle);
+            displayNeighborhoodRecs(location);
+            displayBusinessRecs(location, food);
+            displaySocialRecs(interests, lifestyle);
+        }
+        
+        function displayProfile(music, food, interests, lifestyle) {
+            const profileDisplay = document.getElementById('profileDisplay');
+            profileDisplay.innerHTML = `
+                <div class="taste-category">
+                    <h3>🎵 Music DNA</h3>
+                    <div class="taste-items">
+                        ${music.split(',').map(item => `<span class="taste-tag">${item.trim()}</span>`).join('')}
+                    </div>
+                </div>
+                <div class="taste-category">
+                    <h3>🍽️ Culinary Profile</h3>
+                    <div class="taste-items">
+                        ${food.split(',').map(item => `<span class="taste-tag">${item.trim()}</span>`).join('')}
+                    </div>
+                </div>
+                <div class="taste-category">
+                    <h3>🎨 Interest Matrix</h3>
+                    <div class="taste-items">
+                        ${interests.split(',').map(item => `<span class="taste-tag">${item.trim()}</span>`).join('')}
+                    </div>
+                </div>
+                <div class="taste-category">
+                    <h3>🌟 Lifestyle: ${lifestyle.charAt(0).toUpperCase() + lifestyle.slice(1)}</h3>
+                </div>
+            `;
+        }
+        
+        function displayNeighborhoodRecs(location) {
+            const neighborhoods = {
+                'Brooklyn, NY': [
+                    { name: 'Williamsburg', score: 94, reason: 'Thriving indie music scene and artisanal food culture' },
+                    { name: 'Park Slope', score: 87, reason: 'Book clubs, craft beer, and photography communities' },
+                    { name: 'DUMBO', score: 82, reason: 'Creative professionals and outdoor activities' }
+                ],
+                'Austin, TX': [
+                    { name: 'East Austin', score: 92, reason: 'Live music venues and food truck culture' },
+                    { name: 'South Lamar', score: 89, reason: 'Eclectic dining and creative community' },
+                    { name: 'Rainey Street', score: 85, reason: 'Social scene with unique bar culture' }
+                ],
+                'Los Angeles, CA': [
+                    { name: 'Silver Lake', score: 91, reason: 'Indie music scene and coffee culture' },
+                    { name: 'Venice Beach', score: 88, reason: 'Active lifestyle and creative community' },
+                    { name: 'West Hollywood', score: 84, reason: 'Nightlife and cultural diversity' }
+                ]
+            };
+            
+            const recs = neighborhoods[location] || neighborhoods['Brooklyn, NY'];
+            const neighborhoodRecs = document.getElementById('neighborhoodRecs');
+            
+            neighborhoodRecs.innerHTML = recs.map(neighborhood => `
+                <div class="recommendation">
+                    <div class="match-score">${neighborhood.score}% Match</div>
+                    <h3>${neighborhood.name}</h3>
+                    <p>${neighborhood.reason}</p>
+                </div>
+            `).join('');
+        }
+        
+        function displayBusinessRecs(location, food) {
+            const businessRecs = document.getElementById('businessRecs');
+            const businesses = {
+                'Brooklyn, NY': [
+                    { name: 'Brooklyn Brewery', score: 96, desc: 'Craft beer tours and tastings - perfect for your beer interests', emoji: '🍺' },
+                    { name: 'Okonomi // Brooklyn', score: 91, desc: 'Farm-to-table Japanese fusion matching your culinary preferences', emoji: '🥘' },
+                    { name: 'Music Hall of Williamsburg', score: 88, desc: 'Indie rock and jazz venue aligned with your music taste', emoji: '🎵' }
+                ],
+                'Austin, TX': [
+                    { name: 'Franklin Barbecue', score: 94, desc: 'Legendary BBQ matching your foodie preferences', emoji: '🍖' },
+                    { name: 'Antone\'s Nightclub', score: 92, desc: 'Live music venue for indie and jazz enthusiasts', emoji: '🎸' },
+                    { name: 'Lazarus Brewing', score: 89, desc: 'Craft brewery with local art community', emoji: '🍺' }
+                ]
+            };
+            
+            const recs = businesses[location] || businesses['Brooklyn, NY'];
+            businessRecs.innerHTML = recs.map(business => `
+                <div class="recommendation">
+                    <div class="match-score">${business.score}% Match</div>
+                    <h3>${business.emoji} ${business.name}</h3>
+                    <p>${business.desc}</p>
+                </div>
+            `).join('');
+        }
+        
+        function displaySocialRecs(interests, lifestyle) {
+            const socialRecs = document.getElementById('socialRecs');
+            socialRecs.innerHTML = `
+                <div class="recommendation">
+                    <div class="match-score">93% Match</div>
+                    <h3>📚 Brooklyn Public Library Book Club</h3>
+                    <p>Weekly literary discussions in Park Slope</p>
+                </div>
+                <div class="recommendation">
+                    <div class="match-score">89% Match</div>
+                    <h3>📸 NYC Photography Meetup</h3>
+                    <p>Weekend photo walks and creative workshops</p>
+                </div>
+                <div class="recommendation">
+                    <div class="match-score">85% Match</div>
+                    <h3>🧗 Brooklyn Boulders</h3>
+                    <p>Indoor rock climbing with social events</p>
+                </div>
+            `;
+        }
+        
+        function resetDemo() {
+            currentStep = 1;
+            updateStepIndicator(currentStep);
+            
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('profileSetup').classList.remove('hidden');
+        }
+        
+        function exportResults() {
+            const results = {
+                timestamp: new Date().toISOString(),
+                location: document.getElementById('location').value,
+                profile: {
+                    music: document.getElementById('music').value,
+                    food: document.getElementById('food').value,
+                    interests: document.getElementById('interests').value,
+                    lifestyle: document.getElementById('lifestyle').value
+                },
+                recommendations: 'Generated by Cultural Concierge AI'
+            };
+            
+            const blob = new Blob([JSON.stringify(results, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'cultural-concierge-results.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        // Initialize
+        updateStepIndicator(currentStep);
+    </script>
+</body>
+</html>
